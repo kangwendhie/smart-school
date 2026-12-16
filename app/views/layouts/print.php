@@ -1,0 +1,40 @@
+<?php
+/** @var string $content */
+?>
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= e($title ?? 'Cetak') ?></title>
+    <link rel="stylesheet" href="<?= asset('vendor/bootstrap/bootstrap.min.css') ?>">
+    <link rel="stylesheet" href="<?= asset('vendor/bootstrap-icons/bootstrap-icons.min.css') ?>">
+    <link rel="stylesheet" href="<?= asset('css/print.css') ?>">
+    <?php if (($orientation ?? 'portrait') === 'landscape'): ?><style>@page { size: A4 landscape; }</style><?php endif; ?>
+    <?php if (($orientation ?? '') === 'kuitansi'): ?><style>@page { size: A5 landscape; }</style><?php endif; ?>
+</head>
+<body class="<?= e($orientation ?? 'portrait') ?>">
+<div class="print-toolbar no-print">
+    <button type="button" class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> Cetak / Simpan PDF</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="history.length > 1 ? history.back() : window.close()"><i class="bi bi-arrow-left"></i> Kembali</button>
+</div>
+<div class="paper">
+    <header class="kop">
+        <div class="kop-text">
+            <?php if (setting('yayasan')): ?><div><?= e(mb_strtoupper(setting('yayasan'))) ?></div><?php endif; ?>
+            <div class="kop-nama"><?= e(mb_strtoupper(nama_sekolah())) ?></div>
+            <div class="small">
+                <?= e(implode(' · ', array_filter([setting('npsn') ? 'NPSN: ' . setting('npsn') : '', implode(', ', array_filter([setting('alamat'), setting('kota')]))]))) ?>
+            </div>
+            <div class="small">
+                <?= setting('telepon') ? 'Telp. ' . e(setting('telepon')) : '' ?>
+                <?= setting('email') ? ' · Email: ' . e(setting('email')) : '' ?>
+                <?= setting('website') ? ' · ' . e(setting('website')) : '' ?>
+            </div>
+        </div>
+    </header>
+    <?= $content ?>
+    <div class="print-meta">Dicetak dari <?= e(app_name()) ?> oleh <?= e(user()['nama'] ?? '-') ?> pada <?= e(tgl(now(), true)) ?></div>
+</div>
+</body>
+</html>
